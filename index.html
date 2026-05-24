@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AI Study Assistant</title>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script async="async" data-cfasync="false" src="https://pl29529519.effectivecpmnetwork.com/db508cb73024f4c90ffef35ebf0dcdd0/invoke.js"></script>
+<style>
+:root {
+  --primary: #2563eb;
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --text-main: #111827;
+  --text-sec: #6b7280;
+  --border: #e2e8f0;
+  --radius: 16px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; font-family: 'Inter', sans-serif; }
+body { background: var(--bg); color: var(--text-main); display: flex; justify-content: center; min-height: 100vh; }
+.app-container { width: 100%; max-width: 480px; display: flex; flex-direction: column; min-height: 100vh; }
+
+/* AD BOX - neeche, sirf ek ad */
+.ad-box { width: 320px; height: 100px; margin: 0 auto 12px auto; overflow: hidden; }
+
+/* LANG SCREEN */
+#langScreen { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 32px 24px; text-align: center; background: linear-gradient(160deg,#eff6ff,#f8fafc,#fef9c3); min-height: 100vh; }
+.lang-logo { font-size: 3.5rem; margin-bottom: 16px; }
+.lang-title { font-size: 1.7rem; font-weight: 700; color: var(--primary); margin-bottom: 8px; }
+.lang-sub { font-size: 0.95rem; color: var(--text-sec); margin-bottom: 40px; line-height: 1.6; }
+.lang-cards { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 320px; }
+.lang-card { background: #fff; border: 2px solid var(--border); border-radius: 20px; padding: 22px 20px; cursor: pointer; transition: all 0.2s; text-align: left; display: flex; align-items: center; gap: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.04); }
+.lang-card:active { transform: scale(0.97); }
+.lang-card.selected { border-color: var(--primary); background: #eff6ff; }
+.lang-flag { font-size: 2.4rem; }
+.lang-name { font-size: 1.2rem; font-weight: 700; }
+.lang-desc { font-size: 0.82rem; color: var(--text-sec); margin-top: 4px; }
+.lang-btn { width: 100%; max-width: 320px; background: #94a3b8; color: #fff; border: none; padding: 16px; border-radius: 14px; font-size: 1.05rem; font-weight: 700; cursor: pointer; transition: all 0.3s; margin-top: 28px; }
+.lang-btn.show { background: var(--primary); box-shadow: 0 4px 15px rgba(37,99,235,0.3); }
+
+/* MAIN APP */
+#mainApp { display: none; flex-direction: column; flex: 1; }
+.header { padding: 20px 20px 10px; display: flex; justify-content: space-between; align-items: center; }
+.header h1 { font-size: 1.3rem; font-weight: 700; }
+.header-sub { font-size: 0.75rem; color: var(--text-sec); }
+.lang-badge { background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe; padding: 7px 13px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.content { padding: 0 16px 24px; flex: 1; }
+.pills { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px; margin-bottom: 4px; scrollbar-width: none; }
+.pills::-webkit-scrollbar { display: none; }
+.pill { flex-shrink: 0; padding: 6px 14px; border-radius: 30px; background: var(--surface); border: 1px solid var(--border); font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+.pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.card { background: var(--surface); border-radius: var(--radius); padding: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); margin-bottom: 16px; border: 1px solid var(--border); }
+.tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+.tab { flex: 1; text-align: center; padding: 10px; border-radius: 10px; font-size: 0.85rem; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: var(--surface); }
+.tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+textarea { width: 100%; border: 1px solid var(--border); background: #f8fafc; resize: none; font-size: 0.9rem; outline: none; line-height: 1.5; padding: 12px; border-radius: 12px; color: var(--text-main); }
+textarea::placeholder { color: #94a3b8; }
+#textMode textarea { height: 110px; }
+#imageMode textarea { height: 60px; margin-bottom: 12px; }
+.upload-box { border: 2px dashed #cbd5e1; border-radius: 12px; padding: 20px; text-align: center; position: relative; cursor: pointer; background: #f1f5f9; }
+.upload-box input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.upload-box .uicon { font-size: 24px; margin-bottom: 6px; }
+.upload-box .utitle { font-size: 0.9rem; font-weight: 600; }
+.upload-box .usub { font-size: 0.75rem; color: var(--text-sec); margin-top: 4px; }
+.img-preview { display: none; position: relative; margin-top: 10px; }
+.img-preview img { width: 100%; border-radius: 12px; border: 1px solid var(--border); max-height: 300px; object-fit: contain; background: #000; }
+.rm-btn { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.6); color: #fff; border: none; width: 30px; height: 30px; border-radius: 50%; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.solve-btn { width: 100%; background: var(--primary); color: #fff; border: none; padding: 14px; border-radius: 12px; font-size: 1rem; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; margin-bottom: 24px; }
+.solve-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+.features { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+.feat { background: var(--surface); padding: 16px; border-radius: var(--radius); text-align: center; border: 1px solid var(--border); }
+.feat .icon { font-size: 24px; margin-bottom: 10px; }
+.feat .ft { font-size: 0.85rem; font-weight: 700; margin-bottom: 4px; }
+.feat .fd { font-size: 0.75rem; color: var(--text-sec); line-height: 1.3; }
+.result { background: var(--surface); border-radius: var(--radius); padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.06); display: none; margin-top: 10px; border: 1px solid var(--border); }
+.result-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.result-title { font-weight: 700; color: var(--primary); }
+.copy-btn { font-size: 0.8rem; font-weight: 600; color: var(--text-sec); background: var(--bg); border: none; padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+.answer { font-size: 0.95rem; line-height: 1.7; overflow-x: auto; }
+.answer .step { background: #f8fafc; padding: 12px; border-radius: 12px; margin-bottom: 10px; border-left: 3px solid var(--primary); }
+.answer ol { padding-left: 20px; }
+.answer ol li { margin-bottom: 10px; padding: 10px 12px; background: #f8fafc; border-radius: 10px; border-left: 3px solid var(--primary); list-style: decimal; }
+#status { text-align: center; font-size: 0.85rem; font-weight: 600; color: var(--text-sec); margin-bottom: 16px; display: none; word-break: break-word; }
+.err { color: #dc2626 !important; background: #fee2e2; padding: 12px; border-radius: 8px; border: 1px solid #fca5a5; }
+#canvas { display: none; }
+</style>
+</head>
+<body>
+<div class="app-container">
+
+  <div id="langScreen">
+    <div class="lang-logo">🎓</div>
+    <div class="lang-title">AI Study Assistant</div>
+    <div class="lang-sub">Apni bhasha chuniye<br>Choose your language</div>
+    <div class="lang-cards">
+      <div class="lang-card" id="card-hi" onclick="selectLang('hi')">
+        <div class="lang-flag">🇮🇳</div>
+        <div><div class="lang-name">हिंदी</div><div class="lang-desc">सभी जवाब हिंदी में मिलेंगे</div></div>
+      </div>
+      <div class="lang-card" id="card-en" onclick="selectLang('en')">
+        <div class="lang-flag">🇬🇧</div>
+        <div><div class="lang-name">English</div><div class="lang-desc">All answers will be in English</div></div>
+      </div>
+    </div>
+    <button class="lang-btn" id="langBtn" onclick="startApp()">भाषा चुनें / Select Language</button>
+  </div>
+
+  <div id="mainApp">
+    <div class="header">
+      <div>
+        <h1>AI Study Assistant</h1>
+        <div class="header-sub" id="greeting"></div>
+      </div>
+      <button class="lang-badge" id="badge" onclick="switchLang()">🇮🇳 हिंदी</button>
+    </div>
+
+    <div class="content">
+      <div class="pills" id="pills"></div>
+      <div class="card">
+        <div class="tabs">
+          <div class="tab active" id="tabT" onclick="setMode('text')">📝 Text</div>
+          <div class="tab" id="tabI" onclick="setMode('image')">📷 Image</div>
+        </div>
+        <div id="textMode">
+          <textarea id="qText" placeholder=""></textarea>
+        </div>
+        <div id="imageMode" style="display:none">
+          <textarea id="qCtx" placeholder=""></textarea>
+          <div class="upload-box" id="uploadBox">
+            <input type="file" accept="image/*" id="fileInput" onchange="handleImg(event)">
+            <div class="uicon">📸</div>
+            <div class="utitle" id="upTitle">Upload Image</div>
+            <div class="usub" id="upSub">Tap here</div>
+          </div>
+          <div class="img-preview" id="imgPrev">
+            <button class="rm-btn" onclick="removeImg()">✕</button>
+            <img id="imgEl" src="" alt="">
+          </div>
+        </div>
+      </div>
+      <button class="solve-btn" id="solveBtn" onclick="getAnswer()">🚀 Solve</button>
+      <div id="status"></div>
+      <div class="features" id="feats">
+        <div class="feat"><div class="icon">🌐</div><div class="ft" id="f1t"></div><div class="fd" id="f1d"></div></div>
+        <div class="feat"><div class="icon">📖</div><div class="ft" id="f2t"></div><div class="fd" id="f2d"></div></div>
+        <div class="feat"><div class="icon">📷</div><div class="ft" id="f3t"></div><div class="fd" id="f3d"></div></div>
+        <div class="feat"><div class="icon">⚡</div><div class="ft" id="f4t"></div><div class="fd" id="f4d"></div></div>
+      </div>
+      <div class="result" id="result">
+        <div class="result-head">
+          <div class="result-title" id="ansLabel">✨ Answer</div>
+          <button class="copy-btn" id="copyBtn" onclick="copyAns(this)">Copy</button>
+        </div>
+        <div class="answer" id="ansContent"></div>
+      </div>
+    </div>
+
+    <!-- AD SABSE NEECHE -->
+    <div class="ad-box">
+      <div id="container-db508cb73024f4c90ffef35ebf0dcdd0"></div>
+    </div>
+
+    <canvas id="canvas"></canvas>
+  </div>
+</div>
+
+<script>
+const S = {
+  hi: {
+    badge:"🇮🇳 हिंदी", greet:"नमस्ते! 🙏", tabT:"📝 टेक्स्ट", tabI:"📷 फोटो",
+    solve:"🚀 हल करो", solving:"⏳ ...",
+    upTitle:"फोटो अपलोड करो", upSub:"यहाँ टैप करो",
+    phT:"सवाल लिखो...\nउदाहरण:\n1. गुरुत्वाकर्षण क्या है?\n2. 2x+5=15 हल करो",
+    phI:"अतिरिक्त जानकारी (वैकल्पिक)...",
+    noQ:"❌ सवाल लिखो।", noImg:"❌ फोटो अपलोड करो।", comp:"compress हो रही है...",
+    ansLabel:"✨ जवाब", copy:"कॉपी", copied:"✓ कॉपी!",
+    lang:"ONLY in Hindi (Devanagari).",
+    pills:[["✨ Auto","Auto"],["📚 सामान्य","General"],["➕ गणित","Math"],["⚛️ भौतिकी","Physics"],["🧪 रसायन","Chemistry"],["🌿 जीव विज्ञान","Biology"],["🇮🇳 हिंदी","Hindi"],["🇬🇧 English","English"]],
+    feats:[["हिंदी & English","दोनों भाषाओं में"],["सभी विषय","गणित, विज्ञान, आदि"],["फोटो सपोर्ट","फोटो खींचकर पूछो"],["तुरंत AI","Gemini + ChatGPT"]]
+  },
+  en: {
+    badge:"🇬🇧 English", greet:"Welcome! 👋", tabT:"📝 Text", tabI:"📷 Image",
+    solve:"🚀 Solve", solving:"⏳ ...",
+    upTitle:"Upload Image", upSub:"Tap here",
+    phT:"Type question...\nExample:\n1. What is gravity?\n2. Solve: 2x+5=15",
+    phI:"Extra details (optional)...",
+    noQ:"❌ Type a question.", noImg:"❌ Upload an image.", comp:"Compressing...",
+    ansLabel:"✨ Answer", copy:"Copy", copied:"✓ Copied!",
+    lang:"ONLY in English.",
+    pills:[["✨ Auto","Auto"],["📚 General","General"],["➕ Math","Math"],["⚛️ Physics","Physics"],["🧪 Chemistry","Chemistry"],["🌿 Biology","Biology"],["🇮🇳 Hindi","Hindi"],["🇬🇧 English","English"]],
+    feats:[["Multi-Language","Hindi & English"],["All Subjects","Math, Science, etc."],["Image Support","Upload photos"],["Instant AI","Gemini + ChatGPT"]]
+  }
+};
+
+let lang = localStorage.getItem("sLang")||null, selLang=null, sub="Auto", mode="text", img64=null, imgMime="image/jpeg";
+
+function selectLang(l) {
+  selLang=l;
+  ["hi","en"].forEach(x=>document.getElementById("card-"+x).classList.remove("selected"));
+  document.getElementById("card-"+l).classList.add("selected");
+  const b=document.getElementById("langBtn");
+  b.textContent=l==="hi"?"हिंदी में आगे बढ़ें →":"Continue in English →";
+  b.classList.add("show");
+}
+function startApp() {
+  if(!selLang){alert("Select language first!");return;}
+  lang=selLang; localStorage.setItem("sLang",lang); showApp();
+}
+function showApp() {
+  document.getElementById("langScreen").style.display="none";
+  document.getElementById("mainApp").style.display="flex";
+  applyLang();
+}
+function applyLang() {
+  const s=S[lang];
+  document.getElementById("badge").textContent=s.badge;
+  document.getElementById("greeting").textContent=s.greet;
+  document.getElementById("tabT").textContent=s.tabT;
+  document.getElementById("tabI").textContent=s.tabI;
+  document.getElementById("solveBtn").textContent=s.solve;
+  document.getElementById("upTitle").textContent=s.upTitle;
+  document.getElementById("upSub").textContent=s.upSub;
+  document.getElementById("qText").placeholder=s.phT;
+  document.getElementById("qCtx").placeholder=s.phI;
+  document.getElementById("ansLabel").textContent=s.ansLabel;
+  document.getElementById("copyBtn").textContent=s.copy;
+  s.feats.forEach((f,i)=>{
+    document.getElementById("f"+(i+1)+"t").textContent=f[0];
+    document.getElementById("f"+(i+1)+"d").textContent=f[1];
+  });
+  const row=document.getElementById("pills"); row.innerHTML=""; sub="Auto";
+  s.pills.forEach(([lbl,val],i)=>{
+    const d=document.createElement("div");
+    d.className="pill"+(i===0?" active":""); d.textContent=lbl;
+    d.onclick=()=>{document.querySelectorAll(".pill").forEach(p=>p.classList.remove("active"));d.classList.add("active");sub=val;};
+    row.appendChild(d);
+  });
+}
+function switchLang() {
+  lang=lang==="hi"?"en":"hi"; localStorage.setItem("sLang",lang); applyLang();
+  document.getElementById("result").style.display="none";
+  document.getElementById("feats").style.display="grid";
+}
+function setMode(m) {
+  mode=m;
+  document.getElementById("tabT").classList.toggle("active",m==="text");
+  document.getElementById("tabI").classList.toggle("active",m==="image");
+  document.getElementById("textMode").style.display=m==="text"?"block":"none";
+  document.getElementById("imageMode").style.display=m==="image"?"block":"none";
+}
+function setStatus(msg,isErr=false) {
+  const el=document.getElementById("status");
+  el.textContent=msg; el.style.display=msg?"block":"none";
+  el.className=isErr?"err":"";
+}
+function handleImg(e) {
+  const file=e.target.files[0]; if(!file)return;
+  setStatus(S[lang].comp);
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    const im=new Image();
+    im.onload=()=>{
+      const cv=document.getElementById("canvas"),ctx=cv.getContext("2d");
+      let max=1200,w=im.width,h=im.height;
+      if(w>h&&w>max){h*=max/w;w=max;}else if(h>max){w*=max/h;h=max;}
+      cv.width=w;cv.height=h;ctx.drawImage(im,0,0,w,h);
+      const url=cv.toDataURL("image/jpeg",0.8);
+      img64=url.split(",")[1]; imgMime="image/jpeg";
+      document.getElementById("imgEl").src=url;
+      document.getElementById("imgPrev").style.display="block";
+      document.getElementById("uploadBox").style.display="none";
+      setStatus("");
+    };
+    im.src=ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+function removeImg() {
+  img64=null;
+  document.getElementById("imgPrev").style.display="none";
+  document.getElementById("uploadBox").style.display="block";
+  document.getElementById("fileInput").value=""; setStatus("");
+}
+
+const KEY="2251d88dc4msh779d8f32853bc06p15750ejsn5c4b11e32228";
+const URL1="https://gemini-pro-ai.p.rapidapi.com/", H1="gemini-pro-ai.p.rapidapi.com";
+const URL2="https://chatgpt-42.p.rapidapi.com/conversationgpt4-2", H2="chatgpt-42.p.rapidapi.com";
+
+function buildPrompt(q, s) {
+  // Detect karo: numbered list hai ya nahi
+  const isNumbered = /^\s*\d+[\.\)]/m.test(q);
+  // Detect karo: language/grammar/theory question hai ya nahi
+  const isLang = /\b(grammar|tense|noun|verb|adjective|pronoun|vyakaran|bhaasha|bhasha|lipi|sandhi|samas|alankar|ras|chhand|muhavara|lokokti|shabd|kriya|ling|vachan|karak|translate|definition|define|meaning|arth|paribhasha)\b/i.test(q);
+
+  let rules = "";
+  if (isNumbered) {
+    rules = `The question has NUMBERED items. RULES:
+- Answer each number separately in same order.
+- Use <ol> with <li> for each answer.
+- Each answer: SHORT and DIRECT. No extra theory.
+- For math numbers: show only solution steps inside <li>.
+- NO lengthy paragraphs. Fast and to the point.`;
+  } else if (isLang) {
+    rules = `This is a language/theory question. RULES:
+- Give a SHORT definition (1-2 lines max).
+- Then give 1-2 simple examples.
+- Do NOT write long paragraphs.
+- Keep it simple and easy to understand.`;
+  } else {
+    rules = `RULES:
+- Give a clear, SHORT answer.
+- For math: brief concept + step-by-step solution in <div class="step">.
+- No unnecessary theory. Be fast and direct.`;
+  }
+
+  return `You are an expert tutor. Respond ${s.lang}
+Question: "${q}"
+${rules}
+FORMAT: Reply ONLY in pure HTML. Use <strong> for key terms. No markdown. No apologies. No extra comments.`;
+}
+
+async function getAnswer() {
+  const s=S[lang];
+  const tq=document.getElementById("qText").value.trim();
+  const iq=document.getElementById("qCtx").value.trim();
+  if(mode==="text"&&!tq){setStatus(s.noQ,true);return;}
+  if(mode==="image"&&!img64){setStatus(s.noImg,true);return;}
+  const btn=document.getElementById("solveBtn");
+  btn.disabled=true; btn.textContent=s.solving; setStatus("");
+  document.getElementById("result").style.display="none";
+  document.getElementById("feats").style.display="none";
+  const q=mode==="text"?tq:(iq||"Solve the problem in the image.");
+  const prompt=buildPrompt(q,s);
+  const parts=[{text:prompt}];
+  if(mode==="image"&&img64) parts.push({inlineData:{mimeType:imgMime,data:img64}});
+  let html="";
+  try {
+    const r=await fetch(URL1,{method:"POST",headers:{"Content-Type":"application/json","x-rapidapi-host":H1,"x-rapidapi-key":KEY},body:JSON.stringify({contents:[{role:"user",parts}]})});
+    const d=await r.json(); if(!r.ok)throw 0;
+    html=d.candidates?.[0]?.content?.parts?.[0]?.text||d.text||"";
+  } catch {
+    try {
+      const r=await fetch(URL2,{method:"POST",headers:{"Content-Type":"application/json","x-rapidapi-host":H2,"x-rapidapi-key":KEY},body:JSON.stringify({messages:[{role:"user",content:prompt}],system_prompt:"",temperature:0.9,top_k:5,top_p:0.9,max_tokens:1000,web_access:false})});
+      const d=await r.json(); if(!r.ok)throw 0;
+      html=d.result||d.choices?.[0]?.message?.content||d.text||d.answer||"";
+    } catch {
+      setStatus("❌ Both APIs failed. Try again.",true);
+      document.getElementById("feats").style.display="grid";
+      btn.disabled=false; btn.textContent=s.solve; return;
+    }
+  }
+  html=html.replace(/```html/gi,"").replace(/```/g,"");
+  document.getElementById("ansContent").innerHTML=html;
+  document.getElementById("result").style.display="block";
+  if(window.MathJax) MathJax.typesetPromise();
+  setTimeout(()=>document.getElementById("result").scrollIntoView({behavior:"smooth",block:"start"}),150);
+  btn.disabled=false; btn.textContent=s.solve;
+}
+
+function copyAns(btn) {
+  const s=S[lang];
+  navigator.clipboard.writeText(document.getElementById("ansContent").innerText).then(()=>{
+    btn.textContent=s.copied; setTimeout(()=>btn.textContent=s.copy,2000);
+  });
+}
+
+window.MathJax={tex:{inlineMath:[["$","$"],["\\(","\\)"]],displayMath:[["$$","$$"],["\\[","\\]"]]}};
+if(lang) showApp();
+else { document.getElementById("langScreen").style.display="flex"; document.getElementById("mainApp").style.display="none"; }
+</script>
+</body>
+</html>
